@@ -1,0 +1,329 @@
+{
+  "info": {
+    "name": "Revest Quick View - GraphQL & Add to Cart",
+    "description": "Requests used by the Revest_QuickView module. Run '1' or '2' first: its test script stores product_id and the first configurable option values in collection variables used by '4'.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://magento247.loc"
+    },
+    {
+      "key": "store_code",
+      "value": "default"
+    },
+    {
+      "key": "sku",
+      "value": "WJ12"
+    },
+    {
+      "key": "simple_sku",
+      "value": "24-MB01"
+    },
+    {
+      "key": "form_key",
+      "value": "AbCdEf1234567890"
+    },
+    {
+      "key": "qty",
+      "value": "1"
+    },
+    {
+      "key": "product_id",
+      "value": ""
+    },
+    {
+      "key": "attr1_id",
+      "value": ""
+    },
+    {
+      "key": "attr1_value",
+      "value": ""
+    },
+    {
+      "key": "attr2_id",
+      "value": ""
+    },
+    {
+      "key": "attr2_value",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Check GraphQL is enabled (storeConfig)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"storeConfig returned\", function () { pm.expect(pm.response.json().data.storeConfig.store_code).to.be.a('string'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Store",
+            "value": "{{store_code}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query {\n  storeConfig {\n    store_code\n    base_url\n    base_currency_code\n    locale\n  }\n}",
+            "variables": "{}"
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/graphql",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "graphql"
+          ]
+        },
+        "description": "Sanity check that /graphql is reachable on this host."
+      }
+    },
+    {
+      "name": "1. Quick View - configurable product by SKU",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "",
+              "var json = pm.response.json();",
+              "pm.test(\"No GraphQL errors\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.be.undefined; });",
+              "",
+              "var items = json.data && json.data.products && json.data.products.items;",
+              "pm.test(\"Product found\", function () { pm.expect(items && items.length).to.be.above(0); });",
+              "",
+              "if (items && items.length) {",
+              "    var p = items[0];",
+              "    var id = p.id || parseInt(atob(p.uid), 10);",
+              "    pm.collectionVariables.set(\"product_id\", id);",
+              "    pm.collectionVariables.set(\"attr1_id\", \"\");  pm.collectionVariables.set(\"attr1_value\", \"\");",
+              "    pm.collectionVariables.set(\"attr2_id\", \"\");  pm.collectionVariables.set(\"attr2_value\", \"\");",
+              "    (p.configurable_options || []).slice(0, 2).forEach(function (o, i) {",
+              "        pm.collectionVariables.set(\"attr\" + (i + 1) + \"_id\", o.attribute_id);",
+              "        pm.collectionVariables.set(\"attr\" + (i + 1) + \"_value\", o.values[0].value_index);",
+              "    });",
+              "    console.log(\"Saved product_id=\" + id + \" (\" + p.__typename + \")\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Store",
+            "value": "{{store_code}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query RevestQuickView($sku: String!) {\n  products(filter: { sku: { eq: $sku } }) {\n    items {\n      __typename\n      uid\n      id\n      sku\n      name\n      stock_status\n      short_description { html }\n      description { html }\n      image { url label }\n      price_range {\n        minimum_price {\n          regular_price { value currency }\n          final_price { value currency }\n        }\n        maximum_price {\n          final_price { value currency }\n        }\n      }\n      ... on CustomizableProductInterface {\n        options { required }\n      }\n      ... on ConfigurableProduct {\n        configurable_options {\n          attribute_id\n          attribute_code\n          label\n          values { value_index label }\n        }\n        variants {\n          attributes { code value_index }\n          product {\n            sku\n            stock_status\n            image { url label }\n            price_range {\n              minimum_price {\n                regular_price { value currency }\n                final_price { value currency }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}",
+            "variables": "{\n  \"sku\": \"{{sku}}\"\n}"
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/graphql",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "graphql"
+          ]
+        },
+        "description": "Same query the Quick View modal sends. Change the 'sku' collection variable to any configurable product SKU."
+      }
+    },
+    {
+      "name": "2. Quick View - simple product by SKU",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "",
+              "var json = pm.response.json();",
+              "pm.test(\"No GraphQL errors\", function () { pm.expect(json.errors, JSON.stringify(json.errors)).to.be.undefined; });",
+              "",
+              "var items = json.data && json.data.products && json.data.products.items;",
+              "pm.test(\"Product found\", function () { pm.expect(items && items.length).to.be.above(0); });",
+              "",
+              "if (items && items.length) {",
+              "    var p = items[0];",
+              "    var id = p.id || parseInt(atob(p.uid), 10);",
+              "    pm.collectionVariables.set(\"product_id\", id);",
+              "    pm.collectionVariables.set(\"attr1_id\", \"\");  pm.collectionVariables.set(\"attr1_value\", \"\");",
+              "    pm.collectionVariables.set(\"attr2_id\", \"\");  pm.collectionVariables.set(\"attr2_value\", \"\");",
+              "    (p.configurable_options || []).slice(0, 2).forEach(function (o, i) {",
+              "        pm.collectionVariables.set(\"attr\" + (i + 1) + \"_id\", o.attribute_id);",
+              "        pm.collectionVariables.set(\"attr\" + (i + 1) + \"_value\", o.values[0].value_index);",
+              "    });",
+              "    console.log(\"Saved product_id=\" + id + \" (\" + p.__typename + \")\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Store",
+            "value": "{{store_code}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "query RevestQuickView($sku: String!) {\n  products(filter: { sku: { eq: $sku } }) {\n    items {\n      __typename\n      uid\n      id\n      sku\n      name\n      stock_status\n      short_description { html }\n      description { html }\n      image { url label }\n      price_range {\n        minimum_price {\n          regular_price { value currency }\n          final_price { value currency }\n        }\n        maximum_price {\n          final_price { value currency }\n        }\n      }\n      ... on CustomizableProductInterface {\n        options { required }\n      }\n      ... on ConfigurableProduct {\n        configurable_options {\n          attribute_id\n          attribute_code\n          label\n          values { value_index label }\n        }\n        variants {\n          attributes { code value_index }\n          product {\n            sku\n            stock_status\n            image { url label }\n            price_range {\n              minimum_price {\n                regular_price { value currency }\n                final_price { value currency }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}",
+            "variables": "{\n  \"sku\": \"{{simple_sku}}\"\n}"
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/graphql",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "graphql"
+          ]
+        },
+        "description": "Same query for a simple product. Change the 'simple_sku' collection variable."
+      }
+    },
+    {
+      "name": "3. (Optional) Open a category page to get a PHP session",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/women/tops-women/jackets-women.html",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "women",
+            "tops-women",
+            "jackets-women.html"
+          ]
+        },
+        "description": "Optional. Creates a session cookie in Postman's cookie jar before running the add-to-cart request."
+      }
+    },
+    {
+      "name": "4. Add to Cart (AJAX endpoint used by the modal)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded; charset=UTF-8",
+            "type": "text"
+          },
+          {
+            "key": "X-Requested-With",
+            "value": "XMLHttpRequest",
+            "type": "text"
+          },
+          {
+            "key": "Cookie",
+            "value": "form_key={{form_key}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "form_key",
+              "value": "{{form_key}}",
+              "type": "text"
+            },
+            {
+              "key": "product_id",
+              "value": "{{product_id}}",
+              "type": "text"
+            },
+            {
+              "key": "qty",
+              "value": "{{qty}}",
+              "type": "text"
+            },
+            {
+              "key": "super_attribute[{{attr1_id}}]",
+              "value": "{{attr1_value}}",
+              "type": "text",
+              "description": "Configurable products only - disable for simple products"
+            },
+            {
+              "key": "super_attribute[{{attr2_id}}]",
+              "value": "{{attr2_value}}",
+              "type": "text",
+              "description": "Configurable products only (second option, e.g. Size) - disable if not needed"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/revest_quickview/cart/add",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "revest_quickview",
+            "cart",
+            "add"
+          ]
+        },
+        "description": "Form key must match the form_key cookie. Expected: {\"success\":true,\"message\":\"You added the product to your shopping cart.\"}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Added to cart\", function () { pm.expect(pm.response.json().success).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

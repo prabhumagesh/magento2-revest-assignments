@@ -1,0 +1,49 @@
+query RevestQuickView($sku: String!) {
+  products(filter: { sku: { eq: $sku } }) {
+    items {
+      __typename
+      uid
+      id
+      sku
+      name
+      stock_status
+      short_description { html }
+      description { html }
+      image { url label }
+      price_range {
+        minimum_price {
+          regular_price { value currency }
+          final_price { value currency }
+        }
+        maximum_price {
+          final_price { value currency }
+        }
+      }
+      ... on CustomizableProductInterface {
+        options { required }
+      }
+      ... on ConfigurableProduct {
+        configurable_options {
+          attribute_id
+          attribute_code
+          label
+          values { value_index label }
+        }
+        variants {
+          attributes { code value_index }
+          product {
+            sku
+            stock_status
+            image { url label }
+            price_range {
+              minimum_price {
+                regular_price { value currency }
+                final_price { value currency }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

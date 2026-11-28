@@ -1,0 +1,20 @@
+{
+    "name": "revest/module-quick-view",
+    "description": "Quick View modal (GraphQL + AJAX add to cart) for Magento 2 category listings",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "version": "1.0.1",
+    "require": {
+        "php": "~8.1.0||~8.2.0||~8.3.0",
+        "magento/framework": "*",
+        "magento/module-catalog": "*",
+        "magento/module-catalog-graph-ql": "*",
+        "magento/module-checkout": "*",
+        "magento/module-configurable-product": "*",
+        "magento/module-customer": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"Revest\\QuickView\\": ""}
+    }
+}

@@ -1,0 +1,150 @@
+/* Revest_QuickView */
+
+/* Listing button */
+.revest-quickview-wrapper { margin: 8px 0; }
+.revest-quickview-button {
+    min-height: 40px;
+    padding: 8px 18px;
+    border: 1px solid #1979c3;
+    border-radius: 3px;
+    background: #fff;
+    color: #1979c3;
+    font-weight: 600;
+    cursor: pointer;
+}
+.revest-quickview-button:hover,
+.revest-quickview-button:focus { background: #1979c3; color: #fff; }
+
+/* Modal */
+.revest-quickview-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+}
+.revest-quickview-modal.is-open { display: flex; }
+.revest-quickview-modal [hidden] { display: none !important; }
+
+.revest-qv-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, .62); }
+
+.revest-qv-dialog {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(900px, calc(100% - 32px));
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
+    overflow: hidden;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+    animation: revest-qv-in .18s ease-out;
+}
+
+/* Only this area scrolls, so the close button never scrolls out of view. */
+.revest-qv-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 28px;
+}
+
+.revest-qv-close {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    font-size: 32px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.revest-qv-product {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+.revest-qv-image { display: block; width: 100%; height: auto; object-fit: contain; }
+.revest-qv-title { margin: 0 40px 12px 0; font-size: 24px; line-height: 1.25; }
+.revest-qv-price { margin: 12px 0; font-size: 20px; font-weight: 700; }
+.revest-qv-price-from { font-size: 14px; font-weight: 400; }
+.revest-qv-price-old { margin-left: 8px; font-size: 16px; font-weight: 400; color: #757575; }
+.revest-qv-description { line-height: 1.6; }
+
+.revest-qv-option { margin: 14px 0; }
+.revest-qv-option label { display: block; margin-bottom: 6px; font-weight: 600; }
+.revest-qv-option select { width: 100%; max-width: 320px; }
+
+.revest-qv-stock { margin: 12px 0; font-weight: 600; color: #b00020; }
+.revest-qv-qty-label { display: block; margin: 18px 0; font-weight: 600; }
+.revest-qv-qty { display: block; width: 90px; margin-top: 6px; }
+.revest-qv-add,
+.revest-qv-details { min-width: 180px; min-height: 44px; text-align: center; box-sizing: border-box; }
+.revest-qv-details { display: inline-block; line-height: 28px; text-decoration: none; }
+.revest-qv-add:disabled { opacity: .5; cursor: not-allowed; }
+
+.revest-qv-cart-message { margin-top: 12px; color: #006400; }
+.revest-qv-cart-message.is-error { color: #b00020; }
+.revest-qv-cart-link { margin-left: 4px; font-weight: 600; }
+.revest-qv-continue {
+    margin-left: 14px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #1979c3;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Loading + error states */
+.revest-qv-loader,
+.revest-qv-error { padding: 48px 12px; text-align: center; }
+.revest-qv-loader { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.revest-qv-error-text { margin: 0 0 16px; color: #b00020; }
+.revest-qv-spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid #ddd;
+    border-top-color: #1979c3;
+    border-radius: 50%;
+    animation: revest-qv-spin .8s linear infinite;
+}
+
+body.revest-qv-open { overflow: hidden; }
+
+@keyframes revest-qv-spin { to { transform: rotate(360deg); } }
+@keyframes revest-qv-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .revest-qv-dialog, .revest-qv-spinner { animation: none; }
+}
+
+/* Mobile: bottom sheet, single column */
+@media (max-width: 600px) {
+    .revest-quickview-modal.is-open { align-items: flex-end; }
+    .revest-qv-dialog {
+        width: 100%;
+        max-height: 92vh;
+        max-height: 92dvh;
+        border-radius: 12px 12px 0 0;
+    }
+    .revest-qv-content { padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+    .revest-qv-product { grid-template-columns: 1fr; gap: 16px; }
+    .revest-qv-image-wrap { max-width: 300px; margin: 0 auto; }
+    .revest-qv-title { font-size: 20px; }
+    .revest-qv-option select { max-width: none; }
+    .revest-qv-add, .revest-qv-details { width: 100%; }
+    .revest-qv-continue { display: block; margin: 10px 0 0; }
+}
