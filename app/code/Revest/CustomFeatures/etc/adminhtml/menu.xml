@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+
+    <menu>
+        <add id="Revest_CustomFeatures::sharelog"
+             title="Wishlist Share Logs"
+             module="Revest_CustomFeatures"
+             sortOrder="90"
+             parent="Magento_Backend::content"
+             action="revest/sharelog/index"
+             resource="Revest_CustomFeatures::sharelog"/>
+    </menu>
+</config>

@@ -1,0 +1,19 @@
+{
+    "name": "revest/module-custom-features",
+    "description": "Logs storefront wishlist email shares and provides an admin grid (Content > Wishlist Share Logs).",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "version": "1.0.0",
+    "require": {
+        "php": ">=8.1",
+        "magento/framework": "*",
+        "magento/module-wishlist": "*",
+        "magento/module-customer": "*",
+        "magento/module-backend": "*",
+        "magento/module-ui": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"Revest\\CustomFeatures\\": ""}
+    }
+}

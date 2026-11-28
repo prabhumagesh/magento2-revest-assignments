@@ -1,0 +1,18 @@
+{
+    "revest_wishlist_share_log": {
+        "column": {
+            "entity_id": true,
+            "customer_id": true,
+            "wishlist_id": true,
+            "sender_email": true,
+            "recipient_emails": true,
+            "created_at": true
+        },
+        "index": {
+            "REVEST_WISHLIST_SHARE_LOG_CUSTOMER_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

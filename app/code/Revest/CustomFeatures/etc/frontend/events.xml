@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+
+    <event name="wishlist_share">
+        <observer name="revest_log_wishlist_share"
+                  instance="Revest\CustomFeatures\Observer\LogWishlistShare"/>
+    </event>
+
+</config>

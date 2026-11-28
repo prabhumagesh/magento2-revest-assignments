@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+
+    <table name="revest_wishlist_share_log"
+           resource="default"
+           engine="innodb"
+           comment="Wishlist Share Log">
+
+        <column xsi:type="int"
+                name="entity_id"
+                padding="10"
+                unsigned="true"
+                nullable="false"
+                identity="true"
+                comment="Entity ID"/>
+
+        <column xsi:type="int"
+                name="customer_id"
+                padding="10"
+                unsigned="true"
+                nullable="true"
+                comment="Customer ID"/>
+
+        <column xsi:type="int"
+                name="wishlist_id"
+                padding="10"
+                unsigned="true"
+                nullable="true"
+                comment="Wishlist ID"/>
+
+        <column xsi:type="varchar"
+                name="sender_email"
+                length="255"
+                nullable="false"
+                comment="Sender Email"/>
+
+        <column xsi:type="text"
+                name="recipient_emails"
+                nullable="false"
+                comment="Recipient Emails"/>
+
+        <column xsi:type="timestamp"
+                name="created_at"
+                nullable="false"
+                default="CURRENT_TIMESTAMP"
+                comment="Created At"/>
+
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+
+        <index referenceId="REVEST_WISHLIST_SHARE_LOG_CUSTOMER_ID" indexType="btree">
+            <column name="customer_id"/>
+        </index>
+
+    </table>
+</schema>
