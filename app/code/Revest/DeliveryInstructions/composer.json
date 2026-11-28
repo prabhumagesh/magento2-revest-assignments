@@ -1,0 +1,11 @@
+{
+    "name": "revest/module-delivery-instructions",
+    "description": "Delivery instructions on checkout, GraphQL, order, admin and email",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": "proprietary",
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"Revest\\DeliveryInstructions\\": ""}
+    }
+}

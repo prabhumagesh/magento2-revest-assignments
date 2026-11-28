@@ -1,0 +1,22 @@
+input SetDeliveryInstructionsInput {
+    cart_id: String! @doc(description: "Masked cart ID for guests, cart ID for customers.")
+    delivery_instructions: String! @doc(description: "Delivery instructions, maximum 250 characters.")
+}
+
+type SetDeliveryInstructionsOutput {
+    success: Boolean!
+    cart_id: String!
+    delivery_instructions: String
+}
+
+type Mutation {
+    setDeliveryInstructions(input: SetDeliveryInstructionsInput!): SetDeliveryInstructionsOutput
+        @resolver(class: "Revest\\DeliveryInstructions\\Model\\Resolver\\SetDeliveryInstructions")
+        @doc(description: "Set delivery instructions on the cart.")
+}
+
+type CustomerOrder {
+    delivery_instructions: String
+        @resolver(class: "Revest\\DeliveryInstructions\\Model\\Resolver\\OrderDeliveryInstructions")
+        @doc(description: "Delivery instructions entered at checkout.")
+}

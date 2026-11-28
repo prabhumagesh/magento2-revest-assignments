@@ -1,0 +1,19 @@
+<div class="delivery-instructions-wrapper" style="margin: 20px 0;">
+    <div class="field">
+        <label class="label" for="delivery-instructions-field">
+            <span translate="'Delivery Instructions'"></span>
+        </label>
+        <div class="control">
+            <textarea id="delivery-instructions-field"
+                      name="delivery_instructions"
+                      class="input-text"
+                      rows="3"
+                      maxlength="250"
+                      style="width: 100%;"
+                      data-bind="value: value, valueUpdate: 'input', attr: {placeholder: placeholder}"></textarea>
+            <div class="note">
+                <span data-bind="text: counter"></span>/250 <span translate="'characters'"></span>
+            </div>
+        </div>
+    </div>
+</div>

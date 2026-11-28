@@ -1,0 +1,1343 @@
+{
+	"info": {
+		"_postman_id": "86189e25-dc7d-43ca-ac61-e26a45f5db5d",
+		"name": "Revest_DeliveryInstructions - GraphQL Tests",
+		"description": "Run folders top-to-bottom (use Collection Runner). 1) Guest flow, 2) Customer flow. Set collection variables first (base_url, sku, customer_email, customer_password, ...).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "23816694",
+		"_collection_link": "https://galactic-satellite-554374.postman.co/workspace/Team-Workspace~81e45e2c-e336-45f8-8175-55b4d13f619e/collection/23816694-86189e25-dc7d-43ca-ac61-e26a45f5db5d?action=share&source=collection_link&creator=23816694"
+	},
+	"item": [
+		{
+			"name": "1. Guest - full flow",
+			"item": [
+				{
+					"name": "G1. Create empty guest cart",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);",
+									"pm.test('Masked cart id returned', () => pm.expect(r.data.createEmptyCart).to.be.a('string'));",
+									"pm.collectionVariables.set('guest_cart_id', r.data.createEmptyCart);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { createEmptyCart }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G2. Add product to cart",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);",
+									"pm.test('Item added', () => pm.expect(r.data.addSimpleProductsToCart.cart.total_quantity).to.be.above(0));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { addSimpleProductsToCart(input:{cart_id:\"{{guest_cart_id}}\", cart_items:[{data:{sku:\"{{sku}}\", quantity:1}}]}) { cart { id total_quantity } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G3. Set guest email",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { setGuestEmailOnCart(input:{cart_id:\"{{guest_cart_id}}\", email:\"{{guest_email}}\"}) { cart { email } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G4. Set shipping address",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { setShippingAddressesOnCart(input:{cart_id:\"{{guest_cart_id}}\", shipping_addresses:[{address:{firstname:\"Test\",lastname:\"User\",street:[\"123 Test St\"],city:\"Hartford\",region:\"CT\",postcode:\"{{postcode}}\",country_code:\"US\",telephone:\"5551234567\"}}]}) { cart { shipping_addresses { available_shipping_methods { carrier_code method_code } } } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G5. Set billing address",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { setBillingAddressOnCart(input:{cart_id:\"{{guest_cart_id}}\", billing_address:{address:{firstname:\"Test\",lastname:\"User\",street:[\"123 Test St\"],city:\"Hartford\",region:\"CT\",postcode:\"{{postcode}}\",country_code:\"US\",telephone:\"5551234567\"}}}) { cart { billing_address { city } } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G6. Set shipping method",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { setShippingMethodsOnCart(input:{cart_id:\"{{guest_cart_id}}\", shipping_methods:[{carrier_code:\"flatrate\", method_code:\"flatrate\"}]}) { cart { shipping_addresses { selected_shipping_method { carrier_code } } } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G7. *** setDeliveryInstructions (valid)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);",
+									"const d = r.data.setDeliveryInstructions;",
+									"pm.test('success = true', () => pm.expect(d.success).to.be.true);",
+									"pm.test('text echoed back', () => pm.expect(d.delivery_instructions).to.eql(pm.collectionVariables.get('delivery_text')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation SetDI($input: SetDeliveryInstructionsInput!) { setDeliveryInstructions(input:$input) { success cart_id delivery_instructions } }",
+								"variables": "{\n  \"input\": {\n    \"cart_id\": \"{{guest_cart_id}}\",\n    \"delivery_instructions\": \"{{delivery_text}}\"\n  }\n}"
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G8. Set payment method (checkmo)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { setPaymentMethodOnCart(input:{cart_id:\"{{guest_cart_id}}\", payment_method:{code:\"checkmo\"}}) { cart { selected_payment_method { code } } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G9. Place order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);",
+									"const n = r.data.placeOrder.order.order_number;",
+									"pm.test('Order number returned', () => pm.expect(n).to.be.a('string'));",
+									"pm.collectionVariables.set('guest_order_number', n);",
+									"console.log('Placed order', n, '-> check DB / admin / email');"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { placeOrder(input:{cart_id:\"{{guest_cart_id}}\"}) { order { order_number } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G.Q1 guestOrder: delivery_instructions returned",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);",
+									"const o = r.data.guestOrder;",
+									"pm.test('Order number matches', () => pm.expect(o.number).to.eql(pm.collectionVariables.get('guest_order_number')));",
+									"pm.test('delivery_instructions matches', () => pm.expect(o.delivery_instructions).to.eql(pm.collectionVariables.get('delivery_text')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "query { guestOrder(input:{number:\"{{guest_order_number}}\", email:\"{{guest_email}}\", postcode:\"{{postcode}}\"}) { number delivery_instructions } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Creates a guest cart, sets delivery instructions, places order, reads it back with guestOrder."
+		},
+		{
+			"name": "2. Guest - negative tests",
+			"item": [
+				{
+					"name": "G.N1 Negative: > 250 characters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('Returns a GraphQL error', () => pm.expect(r.errors).to.be.an('array').that.is.not.empty);",
+									"pm.test('Error mentions: 250', () => pm.expect(JSON.stringify(r.errors)).to.include(\"250\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation SetDI($input: SetDeliveryInstructionsInput!) { setDeliveryInstructions(input:$input) { success } }",
+								"variables": "{\n  \"input\": {\n    \"cart_id\": \"{{guest_cart_id}}\",\n    \"delivery_instructions\": \"{{text_251}}\"\n  }\n}"
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G.N2 Negative: numeric ID on guest cart is rejected",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('Rejected with error', () => pm.expect(r.errors).to.be.an('array').that.is.not.empty);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation SetDI($input: SetDeliveryInstructionsInput!) { setDeliveryInstructions(input:$input) { success } }",
+								"variables": "{\n  \"input\": {\n    \"cart_id\": \"{{guest_quote_numeric_id}}\",\n    \"delivery_instructions\": \"hack\"\n  }\n}"
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G.N3 Negative: invalid masked ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('Rejected with error', () => pm.expect(r.errors).to.be.an('array').that.is.not.empty);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation SetDI($input: SetDeliveryInstructionsInput!) { setDeliveryInstructions(input:$input) { success } }",
+								"variables": "{\n  \"input\": {\n    \"cart_id\": \"NOT_A_REAL_MASKED_ID\",\n    \"delivery_instructions\": \"x\"\n  }\n}"
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G.N4 Negative: empty cart_id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('Returns a GraphQL error', () => pm.expect(r.errors).to.be.an('array').that.is.not.empty);",
+									"pm.test('Error mentions: cart ID', () => pm.expect(JSON.stringify(r.errors)).to.include(\"cart ID\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation SetDI($input: SetDeliveryInstructionsInput!) { setDeliveryInstructions(input:$input) { success } }",
+								"variables": "{\n  \"input\": {\n    \"cart_id\": \"\",\n    \"delivery_instructions\": \"x\"\n  }\n}"
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Run after the guest flow (needs guest_cart_id). Note: the cart is already ordered, so a guest cart error is also acceptable for N1; for N1 re-run G.1 first if you want the pure length error."
+		},
+		{
+			"name": "3. Customer - full flow",
+			"item": [
+				{
+					"name": "C1. Generate customer token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);",
+									"pm.collectionVariables.set('customer_token', r.data.generateCustomerToken.token);",
+									"pm.test('Token saved', () => pm.expect(r.data.generateCustomerToken.token).to.be.a('string'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { generateCustomerToken(email:\"{{customer_email}}\", password:\"{{customer_password}}\") { token } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C2. Get customer cart id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);",
+									"pm.collectionVariables.set('customer_cart_id', r.data.customerCart.id);",
+									"pm.test('Cart id saved', () => pm.expect(r.data.customerCart.id).to.be.a('string'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customer_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "query { customerCart { id } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C3. Add product to cart",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);",
+									"pm.test('Item added', () => pm.expect(r.data.addSimpleProductsToCart.cart.total_quantity).to.be.above(0));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customer_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { addSimpleProductsToCart(input:{cart_id:\"{{customer_cart_id}}\", cart_items:[{data:{sku:\"{{sku}}\", quantity:1}}]}) { cart { id total_quantity } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C4. Set shipping address",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customer_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { setShippingAddressesOnCart(input:{cart_id:\"{{customer_cart_id}}\", shipping_addresses:[{address:{firstname:\"Test\",lastname:\"User\",street:[\"123 Test St\"],city:\"Hartford\",region:\"CT\",postcode:\"{{postcode}}\",country_code:\"US\",telephone:\"5551234567\"}}]}) { cart { shipping_addresses { available_shipping_methods { carrier_code method_code } } } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C5. Set billing address",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customer_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { setBillingAddressOnCart(input:{cart_id:\"{{customer_cart_id}}\", billing_address:{address:{firstname:\"Test\",lastname:\"User\",street:[\"123 Test St\"],city:\"Hartford\",region:\"CT\",postcode:\"{{postcode}}\",country_code:\"US\",telephone:\"5551234567\"}}}) { cart { billing_address { city } } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C6. Set shipping method",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customer_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { setShippingMethodsOnCart(input:{cart_id:\"{{customer_cart_id}}\", shipping_methods:[{carrier_code:\"flatrate\", method_code:\"flatrate\"}]}) { cart { shipping_addresses { selected_shipping_method { carrier_code } } } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C7. *** setDeliveryInstructions (valid)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);",
+									"const d = r.data.setDeliveryInstructions;",
+									"pm.test('success = true', () => pm.expect(d.success).to.be.true);",
+									"pm.test('text echoed back', () => pm.expect(d.delivery_instructions).to.eql(pm.collectionVariables.get('delivery_text')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customer_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation SetDI($input: SetDeliveryInstructionsInput!) { setDeliveryInstructions(input:$input) { success cart_id delivery_instructions } }",
+								"variables": "{\n  \"input\": {\n    \"cart_id\": \"{{customer_cart_id}}\",\n    \"delivery_instructions\": \"{{delivery_text}}\"\n  }\n}"
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C8. Set payment method (checkmo)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customer_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { setPaymentMethodOnCart(input:{cart_id:\"{{customer_cart_id}}\", payment_method:{code:\"checkmo\"}}) { cart { selected_payment_method { code } } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C9. Place order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);",
+									"const n = r.data.placeOrder.order.order_number;",
+									"pm.test('Order number returned', () => pm.expect(n).to.be.a('string'));",
+									"pm.collectionVariables.set('customer_order_number', n);",
+									"console.log('Placed order', n, '-> check DB / admin / email');"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customer_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation { placeOrder(input:{cart_id:\"{{customer_cart_id}}\"}) { order { order_number } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C.Q1 customer.orders: delivery_instructions returned",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+									"pm.test('No GraphQL errors', () => pm.expect(r.errors, JSON.stringify(r.errors)).to.be.undefined);",
+									"const items = r.data.customer.orders.items;",
+									"const n = pm.collectionVariables.get('customer_order_number');",
+									"const o = items.find(i => i.number === n);",
+									"pm.test('Placed order found in list', () => pm.expect(o, 'order ' + n + ' not found').to.exist);",
+									"pm.test('delivery_instructions matches', () => pm.expect(o.delivery_instructions).to.eql(pm.collectionVariables.get('delivery_text')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customer_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "query { customer { orders(pageSize: 20, currentPage: 1) { items { number delivery_instructions } } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C.Q2 Negative: orders without token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('Unauthorized error', () => pm.expect(r.errors).to.be.an('array').that.is.not.empty);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "query { customer { orders { items { number delivery_instructions } } } }",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Logs in, uses customerCart, sets delivery instructions, places order, reads with customer.orders."
+		},
+		{
+			"name": "4. Customer - negative tests",
+			"item": [
+				{
+					"name": "C.N1 Negative: > 250 characters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('Returns a GraphQL error', () => pm.expect(r.errors).to.be.an('array').that.is.not.empty);",
+									"pm.test('Error mentions: 250', () => pm.expect(JSON.stringify(r.errors)).to.include(\"250\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customer_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation SetDI($input: SetDeliveryInstructionsInput!) { setDeliveryInstructions(input:$input) { success } }",
+								"variables": "{\n  \"input\": {\n    \"cart_id\": \"{{customer_cart_id}}\",\n    \"delivery_instructions\": \"{{text_251}}\"\n  }\n}"
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C.N2 Negative: another customer's numeric cart ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('Rejected with error', () => pm.expect(r.errors).to.be.an('array').that.is.not.empty);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{customer_token}}"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation SetDI($input: SetDeliveryInstructionsInput!) { setDeliveryInstructions(input:$input) { success } }",
+								"variables": "{\n  \"input\": {\n    \"cart_id\": \"{{other_customer_quote_id}}\",\n    \"delivery_instructions\": \"hack\"\n  }\n}"
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C.N3 Negative: no token on customer cart",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.test('Rejected with error (customer cart needs auth)', () => pm.expect(r.errors).to.be.an('array').that.is.not.empty);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation SetDI($input: SetDeliveryInstructionsInput!) { setDeliveryInstructions(input:$input) { success } }",
+								"variables": "{\n  \"input\": {\n    \"cart_id\": \"{{customer_cart_id}}\",\n    \"delivery_instructions\": \"no token\"\n  }\n}"
+							}
+						},
+						"url": {
+							"raw": "{{base_url}}/graphql",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"graphql"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Run after the customer flow. For C.N1 re-run C.2 first to get a fresh active cart."
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://magento247.loc"
+		},
+		{
+			"key": "sku",
+			"value": "REPLACE_WITH_A_SIMPLE_PRODUCT_SKU"
+		},
+		{
+			"key": "postcode",
+			"value": "12345"
+		},
+		{
+			"key": "guest_email",
+			"value": "guest.test@example.com"
+		},
+		{
+			"key": "customer_email",
+			"value": "REPLACE_customer@example.com"
+		},
+		{
+			"key": "customer_password",
+			"value": "REPLACE_PASSWORD"
+		},
+		{
+			"key": "delivery_text",
+			"value": "Please call me before delivery. Leave the package at the back door."
+		},
+		{
+			"key": "text_251",
+			"value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+		},
+		{
+			"key": "guest_quote_numeric_id",
+			"value": "22"
+		},
+		{
+			"key": "other_customer_quote_id",
+			"value": "1"
+		},
+		{
+			"key": "guest_cart_id",
+			"value": ""
+		},
+		{
+			"key": "customer_cart_id",
+			"value": ""
+		},
+		{
+			"key": "customer_token",
+			"value": ""
+		},
+		{
+			"key": "guest_order_number",
+			"value": ""
+		},
+		{
+			"key": "customer_order_number",
+			"value": ""
+		}
+	]
+}

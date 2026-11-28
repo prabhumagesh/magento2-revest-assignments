@@ -1,0 +1,14 @@
+<?php
+/** @var \Revest\DeliveryInstructions\Block\Adminhtml\Order\DeliveryInstructions $block */
+$instructions = $block->getInstructions();
+?>
+<?php if ($instructions): ?>
+<section class="admin__page-section order-delivery-instructions">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $block->escapeHtml(__('Delivery Instructions')) ?></span>
+    </div>
+    <div class="admin__page-section-content">
+        <p><?= nl2br($block->escapeHtml($instructions)) ?></p>
+    </div>
+</section>
+<?php endif; ?>
